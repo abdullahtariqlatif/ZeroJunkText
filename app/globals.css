@@ -386,7 +386,7 @@ body {
 .toggle.on .switch::after { transform: translateX(12px); }
 
 /* ── Consent banner ─────────────────────────────────── */
-.consent {
+.zjt-ask {
   position: fixed;
   left: 16px;
   right: 16px;
@@ -407,8 +407,8 @@ body {
   box-shadow: 0 8px 30px rgb(0 0 0 / 0.18);
   font-size: 0.9rem;
 }
-.consent p { margin: 0; flex: 1 1 380px; }
-.consent a, .prose a, .footer a { color: var(--accent); }
+.zjt-ask p { margin: 0; flex: 1 1 380px; }
+.zjt-ask a, .prose a, .footer a { color: var(--accent); }
 
 /* ── Footer & privacy page ──────────────────────────── */
 .footer p { margin: 4px 0; }

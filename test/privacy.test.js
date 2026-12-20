@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const SOURCE_DIRS = ["app", "components", "lib"];
+const SOURCE_DIRS = ["app", "components", "lib", "netlify"];
 
 function sourceFiles(dir) {
   return readdirSync(dir).flatMap((name) => {
@@ -25,7 +25,9 @@ const FORBIDDEN = [
   [/sessionStorage/, "sessionStorage"],
   [/indexedDB/, "indexedDB"],
   [/document\.cookie/, "cookies"],
-  [/\bfetch\s*\(/, "fetch()"],
+  // Only the server-side stats relay (a Netlify Edge Function, never shipped
+  // to the browser) may make network requests, to two fixed Umami URLs.
+  [/\bfetch\s*\(/, "fetch()", ["lib/stats-proxy.js"]],
   [/XMLHttpRequest/, "XMLHttpRequest"],
   [/sendBeacon/, "sendBeacon"],
   [/new\s+WebSocket/, "WebSocket"],
@@ -84,6 +86,18 @@ test("the text being cleaned is never passed to analytics", () => {
   const calls = [...src.matchAll(/track\([^;]*\);/g)].map((m) => m[0]);
   assert.ok(calls.length >= 5, "expected to find the track() calls");
   for (const call of calls) assert.ok(!leaksText(call), call);
+});
+
+test("consent is only recorded from real (trusted) clicks", () => {
+  const src = readFileSync(join(ROOT, "components/ConsentManager.jsx"), "utf8");
+  assert.match(src, /if \(!event\?\.isTrusted\) return;/);
+  assert.ok(!/choose\("(granted|denied)"\)/.test(src), "choose() must receive the click event");
+});
+
+test("browser code never imports the server-side relay", () => {
+  for (const file of files.filter((f) => !f.includes("/netlify/"))) {
+    assert.ok(!/(from|import)\s*\(?\s*["'][^"']*stats-proxy/.test(readFileSync(file, "utf8")), file.slice(ROOT.length));
+  }
 });
 
 test("production build ships a restrictive Content-Security-Policy", () => {

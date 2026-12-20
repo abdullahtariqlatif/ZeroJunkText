@@ -56,7 +56,12 @@ export default function ConsentManager({ config }) {
 
   if (!config || !open) return null;
 
-  const choose = (value) => {
+  const choose = (value, event) => {
+    // Only a real person's click (or key press) counts. Extensions that
+    // auto-click "reject" on banners send synthetic clicks; ignoring them
+    // keeps the question in front of the visitor so they decide themselves.
+    // Nothing is collected unless a person clicks "Allow".
+    if (!event?.isTrusted) return;
     writeConsent(window.localStorage, value);
     setConsent(value);
     setOpen(false);
@@ -65,17 +70,17 @@ export default function ConsentManager({ config }) {
   };
 
   return (
-    <div className="consent" role="dialog" aria-live="polite" aria-label="Anonymous statistics">
+    <div className="zjt-ask" role="dialog" aria-live="polite" aria-label="Anonymous statistics">
       <p>
         <strong>Help improve ZeroJunkText?</strong> With your OK we count visits anonymously: pages viewed, time spent,
         country, device type and which buttons are used. <strong>No cookies, and your text is never collected.</strong>{" "}
         <a href="/privacy">Details</a>
       </p>
       <div className="actions">
-        <button type="button" className="btn btn-ghost" onClick={() => choose("denied")}>
+        <button type="button" className="btn btn-ghost" onClick={(e) => choose("denied", e)}>
           No thanks
         </button>
-        <button type="button" className="btn btn-primary" onClick={() => choose("granted")}>
+        <button type="button" className="btn btn-primary" onClick={(e) => choose("granted", e)}>
           Allow
         </button>
       </div>
