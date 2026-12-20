@@ -1,5 +1,7 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import {
   EVENTS,
   UMAMI_DEFAULTS,
@@ -179,4 +181,16 @@ test("engagement timer counts only visible time", () => {
   timer.pause();
   timer.pause();
   assert.equal(timer.seconds(), 75);
+});
+
+// ── Call sites ──────────────────────────────────────────────────────────────
+
+test("every track() call in the UI uses an allowlisted event name", () => {
+  const dir = fileURLToPath(new URL("../components/", import.meta.url));
+  for (const file of readdirSync(dir)) {
+    const src = readFileSync(dir + file, "utf8");
+    for (const [, name] of src.matchAll(/\btrack\(\s*"([^"]+)"/g)) {
+      assert.ok(Object.hasOwn(EVENTS, name), `${file}: unknown event "${name}"`);
+    }
+  }
 });
