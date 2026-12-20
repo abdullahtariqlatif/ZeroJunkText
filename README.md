@@ -35,6 +35,14 @@ Setup: create a free [Umami Cloud](https://cloud.umami.is) account (or self-host
 variables from [`.env.example`](.env.example) in your host's environment settings (Vercel → Settings → Environment
 Variables; Netlify → Site configuration → Environment variables), then redeploy.
 
+### Legal pages
+
+`/privacy` (Privacy Policy) and `/terms` (Terms of Use & Disclaimer) are linked from every page's footer, along
+with a short "provided as is / not an AI detector" notice. Site details used by these pages (operator, contact,
+providers, "last updated" date) live in [`lib/site.js`](lib/site.js). Set `contactEmail` there if you want a private
+contact address, and bump `legalUpdated` whenever the policies change. These pages are a good-faith starting point,
+not legal advice.
+
 ## What gets detected
 
 | Category | Examples | Default |
@@ -54,7 +62,7 @@ CJK ideographs. All rules live in [`lib/rules.js`](lib/rules.js) as plain object
 Next.js App Router conventions, with a Rails-like split of logic, views and tests:
 
 ```
-app/            Next.js routes: layout, home page, /privacy, global CSS, icon
+app/            Next.js routes: layout, home page, /privacy, /terms, global CSS, icon
 components/     React UI (TextCleaner: the tool; ConsentManager: analytics banner)
 lib/            Pure, framework-free logic
   rules.js        detection rules (the "config")
@@ -62,6 +70,7 @@ lib/            Pure, framework-free logic
   analytics.js    consent-gated Umami loader, event allowlist, session timer
   consent.js      remembers the visitor's analytics choice
   csp.js          Content-Security-Policy builder
+  site.js         site name, operator, contact and links for the legal pages
   analyzer.js     analyze → spans, clean, segments, summarize
   unicode.js      character names, badge labels, helpers
   clipboard.js    plain-text copy with fallback

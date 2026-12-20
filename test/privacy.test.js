@@ -30,8 +30,9 @@ const FORBIDDEN = [
   [/sendBeacon/, "sendBeacon"],
   [/new\s+WebSocket/, "WebSocket"],
   [/EventSource/, "EventSource"],
-  // The analytics defaults, and a link to the analytics vendor on the privacy page.
-  [/https?:\/\//, "external URL", ["lib/analytics.js", "app/privacy/page.jsx"]],
+  // External URLs only in the analytics defaults and the site config (links
+  // to the repo and to providers' privacy policies).
+  [/https?:\/\//, "external URL", ["lib/analytics.js", "lib/site.js"]],
 ];
 
 const files = SOURCE_DIRS.flatMap((d) => sourceFiles(join(ROOT, d)));
