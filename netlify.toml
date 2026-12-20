@@ -5,3 +5,7 @@
 [build.environment]
   NODE_VERSION = "22"
   NEXT_TELEMETRY_DISABLED = "1"
+  # Serve Umami from our own domain via netlify/edge-functions/stats.js so ad
+  # blockers don't silently override a visitor's "Allow". Analytics stays off
+  # unless NEXT_PUBLIC_UMAMI_WEBSITE_ID is set in the Netlify dashboard.
+  NEXT_PUBLIC_UMAMI_PROXY = "true"

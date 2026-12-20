@@ -8,7 +8,8 @@ export const metadata = {
   description: `What ${SITE.name} does and doesn't collect.`,
 };
 
-const analyticsEnabled = getAnalyticsConfig(process.env) !== null;
+const analytics = getAnalyticsConfig(process.env);
+const analyticsEnabled = analytics !== null;
 const { hostingProvider: host, analyticsProvider: stats } = SITE;
 
 export default function PrivacyPage() {
@@ -54,6 +55,14 @@ export default function PrivacyPage() {
             consent, which you can withdraw at any time with <em>Analytics settings</em> at the bottom of every page.
             Withdrawing stops collection immediately.
           </p>
+          {analytics.proxy && (
+            <p>
+              So that ad blockers don&rsquo;t override the choice you make here, the statistics script and data are
+              served through a small relay on this website (run by {host.name}). The relay checks the data again
+              against the list below, passes your IP address to {stats.name} only so it can work out your country, and
+              stores nothing itself.
+            </p>
+          )}
           <p>What is recorded:</p>
           <ul>
             <li>Pages viewed, the website that referred you, and how long the page was open and visible</li>

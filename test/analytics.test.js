@@ -35,7 +35,20 @@ test("config uses Umami Cloud defaults", () => {
     scriptUrl: UMAMI_DEFAULTS.scriptUrl,
     hostUrl: UMAMI_DEFAULTS.hostUrl,
     domains: "",
+    proxy: false,
   });
+});
+
+test("proxy mode serves the tracker from our own domain", () => {
+  const cfg = getAnalyticsConfig({
+    NEXT_PUBLIC_UMAMI_WEBSITE_ID: ID,
+    NEXT_PUBLIC_UMAMI_PROXY: "true",
+    NEXT_PUBLIC_UMAMI_HOST_URL: "http://ignored-in-proxy-mode",
+  });
+  assert.equal(cfg.proxy, true);
+  assert.equal(cfg.scriptUrl, "/zjt/s.js");
+  assert.equal(cfg.hostUrl, "/zjt");
+  assert.equal(getAnalyticsConfig({ NEXT_PUBLIC_UMAMI_WEBSITE_ID: ID, NEXT_PUBLIC_UMAMI_PROXY: "false" }).proxy, false);
 });
 
 test("config supports self-hosted Umami and rejects plain http", () => {
