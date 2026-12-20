@@ -1,0 +1,22 @@
+{
+  "name": "zerojunktext",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Detect and remove invisible Unicode characters and AI/LLM formatting artifacts from text, entirely in the browser.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "node bin/serve.js",
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}
