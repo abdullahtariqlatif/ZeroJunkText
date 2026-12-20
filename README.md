@@ -29,6 +29,12 @@ Analytics is **off unless you configure it**. When `NEXT_PUBLIC_UMAMI_WEBSITE_ID
 - Every payload passes through an allowlist (`lib/analytics.js`, `beforeSend`). Only known events with numbers,
   booleans or fixed values get through, text sizes are coarse ranges, and URL queries/hashes are stripped. The pasted
   text cannot be sent. The CSP allows exactly the Umami script and endpoint origins.
+- **Ad blockers don't decide for the visitor.** Only real clicks count, so extensions that auto-click "reject" are
+  ignored and the visitor still gets the choice. On Netlify the tracker and its endpoint are served from the site's
+  own domain (`/zjt/*`) by a small Edge Function ([`netlify/edge-functions/stats.js`](netlify/edge-functions/stats.js),
+  logic in [`lib/stats-proxy.js`](lib/stats-proxy.js)). Blocklists that block `umami.is` would otherwise silently
+  override an "Allow". The relay only accepts this site's website ID, re-applies the event allowlist, and passes the
+  visitor IP to Umami for country lookup only. It is enabled by `NEXT_PUBLIC_UMAMI_PROXY = "true"` in `netlify.toml`.
 - `/privacy` describes what's collected.
 
 Setup: create a free [Umami Cloud](https://cloud.umami.is) account (or self-host), add a website, and set the
@@ -70,11 +76,13 @@ lib/            Pure, framework-free logic
   analytics.js    consent-gated Umami loader, event allowlist, session timer
   consent.js      remembers the visitor's analytics choice
   csp.js          Content-Security-Policy builder
+  stats-proxy.js  first-party Umami relay (runs as a Netlify Edge Function, never in the browser)
   site.js         site name, operator, contact and links for the legal pages
   analyzer.js     analyze → spans, clean, segments, summarize
   unicode.js      character names, badge labels, helpers
   clipboard.js    plain-text copy with fallback
 test/           node:test suites for everything in lib/ plus privacy guard rails
+netlify/        edge-functions/stats.js: thin wrapper around lib/stats-proxy.js
 bin/serve.js    zero-dependency static server to preview the build
 ```
 
